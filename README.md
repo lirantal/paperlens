@@ -24,11 +24,9 @@
 
 ## Quick start
 
-```sh
-npx paperlens
-```
+Paperlens requires Node.js 24 or later.
 
-Create a `paperlens.json` file in the current directory first:
+Create a `paperlens.json` file in the current directory with the following contents.
 
 ```json
 {
@@ -40,6 +38,12 @@ Create a `paperlens.json` file in the current directory first:
     }
   ]
 }
+```
+
+Run Paperlens from that directory.
+
+```sh
+npx paperlens
 ```
 
 `npx` downloads and runs the CLI without a global install.
