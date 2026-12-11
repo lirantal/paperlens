@@ -33,7 +33,7 @@ export function renderCitationTable(report: CitationReport): string {
     border(widths),
     padRow(allRows[0] ?? [], widths),
     border(widths),
-    ...allRows.slice(1).map((row) => padRow(row, widths)),
+    ...allRows.slice(2).map((row) => padRow(row, widths)),
     border(widths)
   ].join('\n')
 }
@@ -50,8 +50,8 @@ export function renderCitationMarkdown (report: CitationReport): string {
   const rows = report.rows.map(row => [
     row.paper.title,
     row.paper.arxivId,
-    providerCount(row.semanticScholar),
     providerCount(row.openAlex),
+    providerCount(row.semanticScholar),
     row.citationCountEstimate === null ? unavailable : String(row.citationCountEstimate)
   ])
   return [

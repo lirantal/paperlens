@@ -42,5 +42,5 @@ function citationCountEstimate (results: readonly ProviderCitationResult[]): num
     .filter((result): result is Extract<ProviderCitationResult, { ok: true }> => result.ok)
     .map(result => result.citationCount)
 
-  return successfulCounts.length > 0 ? Math.max(...successfulCounts) : null
+  return successfulCounts.reduce((total, count) => total + count, 0)
 }
