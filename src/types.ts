@@ -2,6 +2,8 @@ export interface Paper {
   id: string
   title: string
   arxivId: string
+  blogUrl?: string
+  publishedDate?: string
 }
 
 export interface PaperlensConfig {
