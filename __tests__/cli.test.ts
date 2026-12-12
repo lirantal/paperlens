@@ -186,7 +186,11 @@ for (const flags of [[], ['--json'], ['--markdown']]) {
     const { readdir, readFile, rm } = await import('node:fs/promises')
     t.after(() => rm(directory, { recursive: true, force: true }))
     const configPath = path.join(directory, 'papers.json')
-    await writeFile(configPath, JSON.stringify({ papers: [{ id: 'one', title: 'One', arxivId: '1706.03762' }] }))
+    const paper = {
+      id: 'one', title: 'One', arxivId: '1706.03762',
+      blogUrl: 'https://example.org/posts/one', publishedDate: '2024-02-29'
+    }
+    await writeFile(configPath, JSON.stringify({ papers: [paper] }))
     globalThis.fetch = async input => String(input).includes('openalex')
       ? jsonResponse({ results: [{ cited_by_count: 0 }] })
       : jsonResponse({ citationCount: 7 })
@@ -198,10 +202,12 @@ for (const flags of [[], ['--json'], ['--markdown']]) {
     assert.equal(code, 0)
     const latest = await readFile(path.join(outputDirectory, 'latest.json'), 'utf8')
     assert.equal(JSON.parse(latest).rows[0].citationCountEstimate, 7)
+    assert.deepEqual(JSON.parse(latest).rows[0].paper, paper)
     const history = await readdir(path.join(outputDirectory, 'history'))
     assert.equal(history.length, 1)
     assert.equal(await readFile(path.join(outputDirectory, 'history', history[0]!), 'utf8'), latest)
     if (flags.includes('--json')) assert.deepEqual(JSON.parse(stdout.join('')), JSON.parse(latest))
+    else assert.doesNotMatch(stdout.join(''), /example\.org|2024-02-29/)
   })
 }
 

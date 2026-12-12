@@ -16,8 +16,8 @@ and operational URLs from earlier private work.
 
 Paperlens remains a public, provider-neutral Node.js project. Do not add
 internal workflow metadata to `paperlens.json`. In particular, `pillar` and
-`notes` are not public fields; `blogUrl` and `publishedDate` are optional
-public metadata only when the richer-metadata phase is implemented.
+`notes` are not public fields. See [optional paper metadata](reports.md#optional-paper-metadata)
+for the public `blogUrl` and `publishedDate` fields.
 
 ## Phase 2: output and persistence
 
@@ -44,8 +44,8 @@ public metadata only when the richer-metadata phase is implemented.
 - Normalize identifiers before deduplicating. Prefer stable identifiers such as
   DOI or provider IDs; use normalized title matching only as a documented
   fallback. Avoid counting a tracked paper as its own reference.
-- Search only exact, explainable evidence forms. `blogUrl`, when later enabled,
-  is one optional evidence form alongside title and arXiv identity.
+- Search only exact, explainable evidence forms. A configured `blogUrl` could
+  provide evidence alongside title and arXiv identity in future discovery work.
 - Do not add full-text discoveries to the structured-citation estimate. If a
   combined headline is introduced, define a conservative rule that avoids
   double counting as indexes catch up.

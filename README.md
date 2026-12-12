@@ -66,6 +66,9 @@ architecture, and project conventions.
 
 ## Report output
 
+To include a public blog link or publication date in JSON reports, add
+[`blogUrl` or `publishedDate`](docs/reports.md#optional-paper-metadata) to a paper.
+
 Use `paperlens --json` for a versioned machine-readable report or
 `paperlens --markdown` for a portable Markdown table. Provider warnings stay on
 stderr. Add `--output-dir ./reports` to save `latest.json` and timestamped

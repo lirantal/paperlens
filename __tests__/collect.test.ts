@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { collectCitationReport } from '../src/collect.js'
+import { createReportDocument, serializeReportDocument } from '../src/report.js'
 
 const originalFetch = globalThis.fetch
 
@@ -30,6 +31,24 @@ test('keeps both provider counts and uses the conservative maximum', async () =>
   assert.equal(report.rows[0]?.citationCountEstimate, 11)
   assert.equal(report.rows[0]?.semanticScholar.ok, true)
   assert.equal(report.rows[0]?.openAlex.ok, true)
+})
+
+test('carries public metadata into JSON without fetching blog URLs or copying extra fields', async () => {
+  const blogUrl = 'https://example.org/posts/one'
+  const publishedDate = '2024-02-29'
+  const papers = [{}, { blogUrl }, { publishedDate }, { blogUrl, publishedDate }]
+    .map((metadata, index) => ({ id: String(index), title: 'Paper', arxivId: '1706.03762', ...metadata }))
+  const requests: string[] = []
+  globalThis.fetch = async input => {
+    requests.push(String(input))
+    return jsonResponse({ citationCount: 7, results: [{ cited_by_count: 11 }] })
+  }
+  const report = await collectCitationReport(papers.map(paper => ({ ...paper, notes: 'extra' })), { delayBetweenPapersMs: 0 })
+  const document = createReportDocument(report)
+  assert.deepEqual(document.rows.map(row => row.paper), papers)
+  assert.deepEqual(JSON.parse(serializeReportDocument(document)), document)
+  assert.equal(requests.length, papers.length * 2)
+  assert.doesNotMatch(requests.join(' '), /example\.org|2024-02-29/)
 })
 
 test('uses the successful provider count when the other provider fails', async () => {
