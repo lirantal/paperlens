@@ -32,14 +32,19 @@ shape and types; the collector supplies the maximum-count invariant.
 
 ## Library
 
+Create `paperlens.json` in your current working directory using the
+[Quick start example](../README.md#quick-start), then run this code as an ES module.
+
 ```js
 import {
   collectCitationReport,
   createReportDocument,
+  loadPaperlensConfig,
   serializeReportDocument,
   renderCitationMarkdown
 } from 'paperlens'
 
+const { papers } = await loadPaperlensConfig()
 const report = await collectCitationReport(papers)
 const document = createReportDocument(report)
 const json = serializeReportDocument(document)
