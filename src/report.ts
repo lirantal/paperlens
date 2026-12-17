@@ -1,4 +1,11 @@
-import type { CitationReport, CitationReportDocument, ProviderCitationResult } from './types.js'
+import type { CitationReport, CitationReportDocument, Paper, ProviderCitationResult } from './types.js'
+
+function publicPaper ({ id, title, arxivId, blogUrl, publishedDate }: Paper): Paper {
+  const paper: Paper = { id, title, arxivId }
+  if (blogUrl !== undefined) paper.blogUrl = blogUrl
+  if (publishedDate !== undefined) paper.publishedDate = publishedDate
+  return paper
+}
 
 // Only diagnostics constructed by our adapters may cross the public report boundary.
 // Arbitrary fetch/JSON errors can contain URLs, headers, or credentials.
@@ -23,7 +30,7 @@ export function createReportDocument (report: CitationReport): CitationReportDoc
     schemaVersion: 1,
     generatedAt: report.generatedAt,
     rows: report.rows.map(row => ({
-      paper: { id: row.paper.id, title: row.paper.title, arxivId: row.paper.arxivId },
+      paper: publicPaper(row.paper),
       semanticScholar: publicProviderResult(row.semanticScholar),
       openAlex: publicProviderResult(row.openAlex),
       citationCountEstimate: row.citationCountEstimate

@@ -86,12 +86,45 @@ test('rejects duplicate paper IDs', async () => {
   await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*(?:unique|duplicate).*id/i)
 })
 
-test('rejects unknown paper metadata in the MVP config', async () => {
-  const configPath = await configFile({
-    papers: [{ id: 'paper-one', title: 'Paper One', arxivId: '1706.03762', blogUrl: 'https://example.com' }]
-  })
+test('preserves independently optional paper metadata without normalizing it', async () => {
+  const blogUrl = 'HTTPS://Example.org:443/Posts/Café?q=a%20b#part'
+  const publishedDate = '2000-02-29'
+  const papers = [{ blogUrl }, { publishedDate }, { blogUrl: 'http://example.org', publishedDate }]
+    .map((metadata, index) => ({ id: String(index), title: 'Paper', arxivId: '1706.03762', ...metadata }))
+  const configPath = await configFile({ papers })
+  assert.deepEqual(await loadPaperlensConfig(configPath), { papers })
+})
 
-  await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*unknown.*blogUrl/i)
+test('rejects invalid optional metadata and names the offending field', async () => {
+  const configPath = await configFile({})
+  const paper = { id: 'one', title: 'One', arxivId: '1706.03762' }
+  const invalid = [null, '', ' ', false, 42, {}, []]
+  for (const blogUrl of [
+    ...invalid, '/posts/one', 'ftp://example.org', 'https:', 'https:example.org',
+    'https:///posts', 'https://bad host', 'https://example.org:99999',
+    ' https://example.org', 'https://example.org ', 'https://example.org/a b',
+    'https://reader@example.org', 'https://reader:demo@example.org',
+    'https://example.org/%zz', 'https://example.org/<post>', 'https://example.org/a\\b'
+  ]) {
+    await writeFile(configPath, JSON.stringify({ papers: [{ ...paper, blogUrl }] }))
+    await assert.rejects(loadPaperlensConfig(configPath), /papers\[0\]\.blogUrl/)
+  }
+  for (const publishedDate of [
+    ...invalid, '2024-2-29', '2024-02-29 ', '2024-02-29T00:00:00Z',
+    '0000-01-01', '2024-00-01', '2024-13-01', '2024-04-31', '2024-03-00', '2023-02-29', '1900-02-29'
+  ]) {
+    await writeFile(configPath, JSON.stringify({ papers: [{ ...paper, publishedDate }] }))
+    await assert.rejects(loadPaperlensConfig(configPath), /papers\[0\]\.publishedDate/)
+  }
+})
+
+test('rejects unknown paper metadata', async () => {
+  for (const key of ['pillar', 'notes']) {
+    const configPath = await configFile({
+      papers: [{ id: 'paper-one', title: 'Paper One', arxivId: '1706.03762', [key]: 'extra' }]
+    })
+    await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*unknown.*(pillar|notes)/i)
+  }
 })
 
 test('rejects unknown root fields', async () => {

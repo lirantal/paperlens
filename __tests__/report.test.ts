@@ -69,4 +69,11 @@ test('ships a versioned schema requiring paper identity and per-provider outcome
   assert.equal(schema.properties.schemaVersion.const, 1)
   assert.deepEqual(schema.required, ['schemaVersion', 'generatedAt', 'rows'])
   assert.deepEqual(schema.properties.rows.items.required, ['paper', 'semanticScholar', 'openAlex', 'citationCountEstimate'])
+  const paper = schema.properties.rows.items.properties.paper
+  assert.deepEqual(paper.required, ['id', 'title', 'arxivId'])
+  assert.equal(paper.properties.blogUrl.type, 'string')
+  const urlPattern = new RegExp(paper.properties.blogUrl.pattern)
+  assert.match('HTTPS://example.org/Café', urlPattern)
+  assert.doesNotMatch('https://reader@example.org', urlPattern)
+  assert.equal(paper.properties.publishedDate.format, 'date')
 })

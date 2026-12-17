@@ -12,6 +12,36 @@ contains only the selected report; provider warnings go to stderr. Collection
 returns exit code 0 even if providers are unavailable. Invalid arguments or
 configuration return 1. Without `--output-dir`, these output options do not create report files.
 
+## Optional paper metadata
+
+Each paper in `paperlens.json` requires `id`, `title` and `arxivId`. Add
+either or both of these optional fields to include them in JSON reports:
+
+```json
+{
+  "papers": [
+    {
+      "id": "paper-one",
+      "title": "Paper One",
+      "arxivId": "1706.03762",
+      "blogUrl": "https://example.org/posts/paper-one",
+      "publishedDate": "2024-02-29"
+    }
+  ]
+}
+```
+
+- `blogUrl` is a public HTTP or HTTPS URL with a hostname. Omit usernames,
+  passwords and surrounding whitespace. Paperlens never requests this URL.
+- `publishedDate` is the paper's publication date. Use a valid calendar
+  date in `YYYY-MM-DD` form with a year from 0001 to 9999. Paperlens does
+  not infer it from provider data.
+
+Leave out unknown values. Empty strings, `null` and unrecognized fields
+are rejected. Both fields are public. The library, JSON stdout, latest
+and history snapshots preserve the supplied strings under `rows[].paper`
+and omit absent keys. Table and Markdown output remain unchanged.
+
 ## JSON contract
 
 The document has `schemaVersion: 1`, `generatedAt` (UTC ISO timestamp), and `rows`.

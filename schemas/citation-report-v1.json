@@ -46,6 +46,16 @@
               "arxivId": {
                 "type": "string",
                 "minLength": 1
+              },
+              "blogUrl": {
+                "type": "string",
+                "description": "Absolute HTTP(S) URL with a hostname and no user information.",
+                "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[^/?#@\\s\\\\]+(?:[/?#][^\\s\\\\]*)?$"
+              },
+              "publishedDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?!0000)\\d{4}-\\d{2}-\\d{2}$"
               }
             }
           },
