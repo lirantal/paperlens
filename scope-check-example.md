@@ -1,3 +1,3 @@
-# Citation tracking
+# Multiplayer chess service
 
-Document how to capture academic paper citations and compare their citation counts over time with Paperlens.
+Host chess matches, maintain global player rankings and schedule tournaments.
