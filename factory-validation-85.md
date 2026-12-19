@@ -1,3 +1,3 @@
 # Disposable factory check
 
-Citation history is sorted oldest frist.
+Citation history is sorted oldest first.
