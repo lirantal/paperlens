@@ -84,6 +84,7 @@ test('ships a versioned schema requiring paper identity and per-provider outcome
   for (const blogUrl of [
     '/posts/one', 'ftp://example.org', 'https:', 'https:example.org',
     'https:///posts', 'https://:443', 'https://bad host',
+    'https://example.org:abc/', 'https://[', 'https://[::1',
     'https://example.org:99999', ' https://example.org', 'https://example.org ',
     'https://example.org/a b', 'https://reader@example.org',
     'https://reader:demo@example.org', 'https://example.org/%zz',
