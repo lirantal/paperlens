@@ -72,11 +72,12 @@ test('ships a versioned schema requiring paper identity and per-provider outcome
   const paper = schema.properties.rows.items.properties.paper
   assert.deepEqual(paper.required, ['id', 'title', 'arxivId'])
   assert.equal(paper.properties.blogUrl.type, 'string')
-  const urlPattern = new RegExp(paper.properties.blogUrl.pattern, 'iu')
+  const urlPattern = new RegExp(paper.properties.blogUrl.pattern, 'u')
   for (const blogUrl of [
     'HTTPS://Example.org:443/Posts/Café?q=a%20b#part',
     'http://example.org',
-    'https://example.org:65535/path?query=value#part'
+    'https://example.org:65535/path?query=value#part',
+    `https://example.org/${'a'.repeat(2048)}`
   ]) {
     assert.match(blogUrl, urlPattern)
   }
@@ -86,13 +87,14 @@ test('ships a versioned schema requiring paper identity and per-provider outcome
     'https://example.org:99999', ' https://example.org', 'https://example.org ',
     'https://example.org/a b', 'https://reader@example.org',
     'https://reader:demo@example.org', 'https://example.org/%zz',
-    'https://example.org/<post>', 'https://example.org/a\\b'
+    'https://example.org/<post>', 'https://example.org/a\\b',
+    'https://example.org/\u0001', 'https://example.org/\u007F'
   ]) {
     assert.doesNotMatch(blogUrl, urlPattern)
   }
   assert.equal(paper.properties.publishedDate.format, 'date')
   const datePattern = new RegExp(paper.properties.publishedDate.pattern)
-  for (const publishedDate of ['2024-02-29', '2000-02-29', '2024-12-31']) {
+  for (const publishedDate of ['0004-02-29', '0096-02-29', '2024-02-29', '2000-02-29', '2024-12-31']) {
     assert.match(publishedDate, datePattern)
   }
   for (const publishedDate of [
