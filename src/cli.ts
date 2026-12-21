@@ -64,7 +64,8 @@ export async function runCli (
     const report = await collectCitationReport(config.papers, {
       semanticScholarApiKey: process.env.SEMANTIC_SCHOLAR_API_KEY,
       openAlexApiKey: process.env.OPENALEX_API_KEY,
-      openAlexMailto: process.env.OPENALEX_MAILTO
+      openAlexMailto: process.env.OPENALEX_MAILTO,
+      mentions: config.mentions
     })
     const document = createReportDocument(report)
     if (values['output-dir'] !== undefined) await persistReportDocument(document, values['output-dir'])

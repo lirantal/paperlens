@@ -73,6 +73,7 @@ export interface CollectCitationOptions {
   openAlexMailto?: string
   delayBetweenPapersMs?: number
   requestTimeoutMs?: number
+  mentions?: WebMentionConfig[]
 }
 
 /** Versioned public JSON contract, separate from the collection API. */
