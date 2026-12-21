@@ -7,6 +7,7 @@
 - [Roadmap implementation notes](roadmap-implementation-notes.md)
 
 - [Phase 2 design](phase-2-design.md)
+- [Phase 3a design — public paper metadata](phase-3a-design.md)
 - [Report formats](reports.md)
 
 ## Roadmap

@@ -69,4 +69,40 @@ test('ships a versioned schema requiring paper identity and per-provider outcome
   assert.equal(schema.properties.schemaVersion.const, 1)
   assert.deepEqual(schema.required, ['schemaVersion', 'generatedAt', 'rows'])
   assert.deepEqual(schema.properties.rows.items.required, ['paper', 'semanticScholar', 'openAlex', 'citationCountEstimate'])
+  const paper = schema.properties.rows.items.properties.paper
+  assert.deepEqual(paper.required, ['id', 'title', 'arxivId'])
+  assert.equal(paper.properties.blogUrl.type, 'string')
+  const urlPattern = new RegExp(paper.properties.blogUrl.pattern, 'u')
+  for (const blogUrl of [
+    'HTTPS://Example.org:443/Posts/Café?q=a%20b#part',
+    'http://example.org',
+    'https://example.org:65535/path?query=value#part',
+    `https://example.org/${'a'.repeat(2048)}`
+  ]) {
+    assert.match(blogUrl, urlPattern)
+  }
+  for (const blogUrl of [
+    '/posts/one', 'ftp://example.org', 'https:', 'https:example.org',
+    'https:///posts', 'https://:443', 'https://bad host',
+    'https://example.org:abc/', 'https://[', 'https://[::1',
+    'https://example.org:99999', ' https://example.org', 'https://example.org ',
+    'https://example.org/a b', 'https://reader@example.org',
+    'https://reader:demo@example.org', 'https://example.org/%zz',
+    'https://example.org/<post>', 'https://example.org/a\\b',
+    'https://example.org/\u0001', 'https://example.org/\u007F'
+  ]) {
+    assert.doesNotMatch(blogUrl, urlPattern)
+  }
+  assert.equal(paper.properties.publishedDate.format, 'date')
+  const datePattern = new RegExp(paper.properties.publishedDate.pattern)
+  for (const publishedDate of ['0004-02-29', '0096-02-29', '2024-02-29', '2000-02-29', '2024-12-31']) {
+    assert.match(publishedDate, datePattern)
+  }
+  for (const publishedDate of [
+    '2024-2-29', '2024-02-29 ', '2024-02-29T00:00:00Z',
+    '0000-01-01', '2024-00-01', '2024-13-01', '2024-02-31',
+    '2024-04-31', '2024-03-00', '2023-02-29', '1900-02-29'
+  ]) {
+    assert.doesNotMatch(publishedDate, datePattern)
+  }
 })
