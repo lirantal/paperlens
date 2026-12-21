@@ -26,8 +26,8 @@ export interface PaperlensConfig {
 export type ProviderName = 'semanticScholar' | 'openAlex'
 
 export type ProviderCitationResult =
-  | { source: ProviderName, fetchedAt: string, ok: true, citationCount: number }
-  | { source: ProviderName, fetchedAt: string, ok: false, error: string }
+  | { source: ProviderName; fetchedAt: string; ok: true; citationCount: number }
+  | { source: ProviderName; fetchedAt: string; ok: false; error: string }
 
 export type WebMentionStatus = 'Verified' | 'Not matched' | 'Unreachable'
 

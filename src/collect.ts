@@ -1,10 +1,17 @@
 import timers from 'node:timers/promises'
-import type { CitationReport, CitationRow, CollectCitationOptions, Paper, ProviderCitationResult, WebMentionConfig } from './types.js'
+import type {
+  CitationReport,
+  CitationRow,
+  CollectCitationOptions,
+  Paper,
+  ProviderCitationResult,
+  WebMentionConfig
+} from './types.js'
 import { fetchOpenAlexCitations } from './providers/openAlex.js'
 import { fetchSemanticScholarCitations } from './providers/semanticScholar.js'
 import { collectWebMentions } from './providers/webMentions.js'
 
-export async function collectCitationReport (
+export async function collectCitationReport(
   papers: readonly Paper[],
   options: CollectCitationOptions = {}
 ): Promise<CitationReport> {
@@ -25,9 +32,10 @@ export async function collectCitationReport (
     ])
 
     const paperMentions = mentionsByPaperId.get(paper.id) ?? []
-    const mentions = paperMentions.length > 0
-      ? await collectWebMentions(paperMentions, paper, { timeoutMs: options.requestTimeoutMs })
-      : undefined
+    const mentions =
+      paperMentions.length > 0
+        ? await collectWebMentions(paperMentions, paper, { timeoutMs: options.requestTimeoutMs })
+        : undefined
 
     const row: CitationRow = {
       paper,
@@ -46,7 +54,9 @@ export async function collectCitationReport (
   return { generatedAt: new Date().toISOString(), rows }
 }
 
-function groupMentionsByPaperId (mentions: readonly WebMentionConfig[]): Map<string, WebMentionConfig[]> {
+function groupMentionsByPaperId(
+  mentions: readonly WebMentionConfig[]
+): Map<string, WebMentionConfig[]> {
   const mentionsByPaperId = new Map<string, WebMentionConfig[]>()
 
   for (const mention of mentions) {
@@ -61,10 +71,10 @@ function groupMentionsByPaperId (mentions: readonly WebMentionConfig[]): Map<str
   return mentionsByPaperId
 }
 
-function citationCountEstimate (results: readonly ProviderCitationResult[]): number | null {
+function citationCountEstimate(results: readonly ProviderCitationResult[]): number | null {
   const successfulCounts = results
     .filter((result): result is Extract<ProviderCitationResult, { ok: true }> => result.ok)
-    .map(result => result.citationCount)
+    .map((result) => result.citationCount)
 
   return successfulCounts.length > 0 ? Math.max(...successfulCounts) : null
 }

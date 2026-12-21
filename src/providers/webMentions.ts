@@ -4,7 +4,8 @@ const defaultTimeoutMs = 20_000
 const defaultMaxBodyBytes = 2 * 1024 * 1024
 const userAgent = 'Paperlens/1.1 (+https://github.com/lirantal/paperlens)'
 
-const blockLevelTagPattern = /<\/?(?:address|article|aside|blockquote|br|caption|dd|details|dialog|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|option|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul)\b[^>]*>/gi
+const blockLevelTagPattern =
+  /<\/?(?:address|article|aside|blockquote|br|caption|dd|details|dialog|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|option|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul)\b[^>]*>/gi
 const tagPattern = /<[^>]*>/g
 const scriptAndStylePattern = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi
 const titlePattern = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i
@@ -18,7 +19,7 @@ export interface WebMentionVerificationOptions {
   now?: () => Date
 }
 
-export function visibleText (html: string): string {
+export function visibleText(html: string): string {
   return collapseWhitespace(
     decodeBasicHtmlEntities(
       html
@@ -29,7 +30,7 @@ export function visibleText (html: string): string {
   ).toLowerCase()
 }
 
-export function extractTitle (html: string): string | undefined {
+export function extractTitle(html: string): string | undefined {
   const match = titlePattern.exec(html)
   const rawTitle = match?.[1]
   if (rawTitle === undefined) return undefined
@@ -38,7 +39,7 @@ export function extractTitle (html: string): string | undefined {
   return title === '' ? undefined : title
 }
 
-export function matchTermsFor (entry: WebMentionConfig, paper: Paper): string[] {
+export function matchTermsFor(entry: WebMentionConfig, paper: Paper): string[] {
   const terms = entry.matchTerms ?? [paper.title]
   const allTerms = [...terms, paper.arxivId]
   const blogUrlWithoutScheme = paper.blogUrl?.replace(/^https?:\/\//i, '')
@@ -47,7 +48,7 @@ export function matchTermsFor (entry: WebMentionConfig, paper: Paper): string[] 
   return uniqueNonEmptyStrings(allTerms)
 }
 
-export async function verifyWebMention (
+export async function verifyWebMention(
   entry: WebMentionConfig,
   paper: Paper,
   options: WebMentionVerificationOptions = {}
@@ -82,7 +83,9 @@ export async function verifyWebMention (
     const html = await readResponseText(response, options.maxBodyBytes ?? defaultMaxBodyBytes)
     const extractedTitle = extractTitle(html)
     const text = visibleText(html)
-    const matchedTerms = matchTermsFor(entry, paper).filter(term => text.includes(normalizeTerm(term)))
+    const matchedTerms = matchTermsFor(entry, paper).filter((term) =>
+      text.includes(normalizeTerm(term))
+    )
     const verified = matchedTerms.length > 0
 
     return resultFor(entry, {
@@ -109,7 +112,7 @@ export async function verifyWebMention (
   }
 }
 
-export async function collectWebMentions (
+export async function collectWebMentions(
   entries: WebMentionConfig[],
   paper: Paper,
   options: WebMentionVerificationOptions = {}
@@ -122,12 +125,12 @@ export async function collectWebMentions (
 
   return {
     count: entries.length,
-    verifiedCount: items.filter(item => item.verified).length,
+    verifiedCount: items.filter((item) => item.verified).length,
     items
   }
 }
 
-async function readResponseText (response: Response, maxBytes: number): Promise<string> {
+async function readResponseText(response: Response, maxBytes: number): Promise<string> {
   if (response.body === null) return ''
 
   const reader = response.body.getReader()
@@ -159,7 +162,7 @@ async function readResponseText (response: Response, maxBytes: number): Promise<
   return chunks.join('')
 }
 
-function resultFor (
+function resultFor(
   entry: WebMentionConfig,
   result: Omit<WebMentionResult, 'url' | 'publisher' | 'type' | 'title' | 'publishedDate'>
 ): WebMentionResult {
@@ -173,15 +176,15 @@ function resultFor (
   }
 }
 
-function normalizeTerm (term: string): string {
+function normalizeTerm(term: string): string {
   return collapseWhitespace(decodeBasicHtmlEntities(term)).toLowerCase()
 }
 
-function collapseWhitespace (value: string): string {
+function collapseWhitespace(value: string): string {
   return value.replace(/[\s\u00a0]+/g, ' ').trim()
 }
 
-function decodeBasicHtmlEntities (value: string): string {
+function decodeBasicHtmlEntities(value: string): string {
   return value
     .replace(/&nbsp;|&#160;|&#x0*a0;/gi, ' ')
     .replace(/&amp;/gi, '&')
@@ -191,7 +194,7 @@ function decodeBasicHtmlEntities (value: string): string {
     .replace(/&#39;|&apos;/gi, "'")
 }
 
-function uniqueNonEmptyStrings (values: string[]): string[] {
+function uniqueNonEmptyStrings(values: string[]): string[] {
   const seen = new Set<string>()
   const uniqueValues: string[] = []
 

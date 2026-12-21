@@ -13,7 +13,7 @@ const mention = {
   type: 'blog'
 }
 
-async function configFile (value: unknown): Promise<string> {
+async function configFile(value: unknown): Promise<string> {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'paperlens-config-'))
   const configPath = path.join(directory, 'paperlens.json')
   await writeFile(configPath, JSON.stringify(value))
@@ -72,7 +72,10 @@ test('reports malformed JSON with its path', async () => {
 test('rejects an empty papers array', async () => {
   const configPath = await configFile({ papers: [] })
 
-  await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*papers.*non-empty/i)
+  await assert.rejects(
+    loadPaperlensConfig(configPath),
+    /Config validation failed.*papers.*non-empty/i
+  )
 })
 
 test('rejects invalid arXiv IDs', async () => {
@@ -91,14 +94,25 @@ test('rejects duplicate paper IDs', async () => {
     ]
   })
 
-  await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*(?:unique|duplicate).*id/i)
+  await assert.rejects(
+    loadPaperlensConfig(configPath),
+    /Config validation failed.*(?:unique|duplicate).*id/i
+  )
 })
 
 test('preserves independently optional paper metadata without normalizing it', async () => {
   const blogUrl = 'HTTPS://Example.org:443/Posts/Café?q=a%20b#part'
   const publishedDate = '2000-02-29'
-  const papers = [{ blogUrl }, { publishedDate }, { blogUrl: 'http://example.org', publishedDate }]
-    .map((metadata, index) => ({ id: String(index), title: 'Paper', arxivId: '1706.03762', ...metadata }))
+  const papers = [
+    { blogUrl },
+    { publishedDate },
+    { blogUrl: 'http://example.org', publishedDate }
+  ].map((metadata, index) => ({
+    id: String(index),
+    title: 'Paper',
+    arxivId: '1706.03762',
+    ...metadata
+  }))
   const configPath = await configFile({ papers })
   assert.deepEqual(await loadPaperlensConfig(configPath), { papers })
 })
@@ -108,18 +122,38 @@ test('rejects invalid optional metadata and names the offending field', async ()
   const paper = { id: 'one', title: 'One', arxivId: '1706.03762' }
   const invalid = [null, '', ' ', false, 42, {}, []]
   for (const blogUrl of [
-    ...invalid, '/posts/one', 'ftp://example.org', 'https:', 'https:example.org',
-    'https:///posts', 'https://bad host', 'https://example.org:99999',
-    ' https://example.org', 'https://example.org ', 'https://example.org/a b',
-    'https://reader@example.org', 'https://reader:demo@example.org',
-    'https://example.org/%zz', 'https://example.org/<post>', 'https://example.org/a\\b'
+    ...invalid,
+    '/posts/one',
+    'ftp://example.org',
+    'https:',
+    'https:example.org',
+    'https:///posts',
+    'https://bad host',
+    'https://example.org:99999',
+    ' https://example.org',
+    'https://example.org ',
+    'https://example.org/a b',
+    'https://reader@example.org',
+    'https://reader:demo@example.org',
+    'https://example.org/%zz',
+    'https://example.org/<post>',
+    'https://example.org/a\\b'
   ]) {
     await writeFile(configPath, JSON.stringify({ papers: [{ ...paper, blogUrl }] }))
     await assert.rejects(loadPaperlensConfig(configPath), /papers\[0\]\.blogUrl/)
   }
   for (const publishedDate of [
-    ...invalid, '2024-2-29', '2024-02-29 ', '2024-02-29T00:00:00Z',
-    '0000-01-01', '2024-00-01', '2024-13-01', '2024-04-31', '2024-03-00', '2023-02-29', '1900-02-29'
+    ...invalid,
+    '2024-2-29',
+    '2024-02-29 ',
+    '2024-02-29T00:00:00Z',
+    '0000-01-01',
+    '2024-00-01',
+    '2024-13-01',
+    '2024-04-31',
+    '2024-03-00',
+    '2023-02-29',
+    '1900-02-29'
   ]) {
     await writeFile(configPath, JSON.stringify({ papers: [{ ...paper, publishedDate }] }))
     await assert.rejects(loadPaperlensConfig(configPath), /papers\[0\]\.publishedDate/)
@@ -131,7 +165,10 @@ test('rejects unknown paper metadata', async () => {
     const configPath = await configFile({
       papers: [{ id: 'paper-one', title: 'Paper One', arxivId: '1706.03762', [key]: 'extra' }]
     })
-    await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*unknown.*(pillar|notes)/i)
+    await assert.rejects(
+      loadPaperlensConfig(configPath),
+      /Config validation failed.*unknown.*(pillar|notes)/i
+    )
   }
 })
 
@@ -141,7 +178,10 @@ test('rejects unknown root fields', async () => {
     version: 1
   })
 
-  await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*unknown.*version/i)
+  await assert.rejects(
+    loadPaperlensConfig(configPath),
+    /Config validation failed.*unknown.*version/i
+  )
 })
 
 test('rejects missing, empty, or incorrectly typed paper fields', async () => {
@@ -173,13 +213,15 @@ test('treats a missing mentions list as no curated mentions', async () => {
 })
 
 test('loads valid curated mentions without normalizing optional fields', async () => {
-  const mentions = [{
-    ...mention,
-    type: 'news',
-    title: 'Coverage title',
-    publishedDate: '2024-02-29',
-    matchTerms: ['Paper One', '1706.03762']
-  }]
+  const mentions = [
+    {
+      ...mention,
+      type: 'news',
+      title: 'Coverage title',
+      publishedDate: '2024-02-29',
+      matchTerms: ['Paper One', '1706.03762']
+    }
+  ]
   const configPath = await configFile({ papers: [paper], mentions })
 
   assert.deepEqual(await loadPaperlensConfig(configPath), { papers: [paper], mentions })
@@ -188,7 +230,10 @@ test('loads valid curated mentions without normalizing optional fields', async (
 test('rejects malformed mention lists and non-object mention entries', async () => {
   for (const mentions of [null, {}, 'mentions']) {
     const configPath = await configFile({ papers: [paper], mentions })
-    await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*mentions must be an array/i)
+    await assert.rejects(
+      loadPaperlensConfig(configPath),
+      /Config validation failed.*mentions must be an array/i
+    )
   }
 
   const configPath = await configFile({ papers: [paper], mentions: ['not an object'] })
@@ -201,7 +246,10 @@ test('rejects unknown mention fields', async () => {
     mentions: [{ ...mention, notes: 'extra' }]
   })
 
-  await assert.rejects(loadPaperlensConfig(configPath), /Config validation failed.*mentions\[0\].*unknown field notes/)
+  await assert.rejects(
+    loadPaperlensConfig(configPath),
+    /Config validation failed.*mentions\[0\].*unknown field notes/
+  )
 })
 
 test('rejects missing, empty, or incorrectly typed required mention fields', async () => {
@@ -225,16 +273,29 @@ test('rejects invalid mention types', async () => {
     mentions: [{ ...mention, type: 'podcast' }]
   })
 
-  await assert.rejects(loadPaperlensConfig(configPath), /mentions\[0\]\.type must be one of blog, news, aggregator, vendor, other/)
+  await assert.rejects(
+    loadPaperlensConfig(configPath),
+    /mentions\[0\]\.type must be one of blog, news, aggregator, vendor, other/
+  )
 })
 
 test('rejects mention URLs using the same HTTP URL rules as paper blog URLs', async () => {
   for (const url of [
-    '/posts/one', 'ftp://example.org', 'https:', 'https:example.org',
-    'https:///posts', 'https://bad host', 'https://example.org:99999',
-    ' https://example.org', 'https://example.org ', 'https://example.org/a b',
-    'https://reader@example.org', 'https://reader:demo@example.org',
-    'https://example.org/%zz', 'https://example.org/<post>', 'https://example.org/a\\b'
+    '/posts/one',
+    'ftp://example.org',
+    'https:',
+    'https:example.org',
+    'https:///posts',
+    'https://bad host',
+    'https://example.org:99999',
+    ' https://example.org',
+    'https://example.org ',
+    'https://example.org/a b',
+    'https://reader@example.org',
+    'https://reader:demo@example.org',
+    'https://example.org/%zz',
+    'https://example.org/<post>',
+    'https://example.org/a\\b'
   ]) {
     const configPath = await configFile({ papers: [paper], mentions: [{ ...mention, url }] })
     await assert.rejects(loadPaperlensConfig(configPath), /mentions\[0\]\.url/)
@@ -243,10 +304,21 @@ test('rejects mention URLs using the same HTTP URL rules as paper blog URLs', as
 
 test('rejects invalid mention published dates', async () => {
   for (const publishedDate of [
-    '2024-2-29', '2024-02-29 ', '2024-02-29T00:00:00Z',
-    '0000-01-01', '2024-00-01', '2024-13-01', '2024-04-31', '2024-03-00', '2023-02-29', '1900-02-29'
+    '2024-2-29',
+    '2024-02-29 ',
+    '2024-02-29T00:00:00Z',
+    '0000-01-01',
+    '2024-00-01',
+    '2024-13-01',
+    '2024-04-31',
+    '2024-03-00',
+    '2023-02-29',
+    '1900-02-29'
   ]) {
-    const configPath = await configFile({ papers: [paper], mentions: [{ ...mention, publishedDate }] })
+    const configPath = await configFile({
+      papers: [paper],
+      mentions: [{ ...mention, publishedDate }]
+    })
     await assert.rejects(loadPaperlensConfig(configPath), /mentions\[0\]\.publishedDate/)
   }
 })
@@ -269,5 +341,8 @@ test('rejects mention paper IDs that do not match configured papers', async () =
     mentions: [{ ...mention, paperId: 'unknown-paper' }]
   })
 
-  await assert.rejects(loadPaperlensConfig(configPath), /mentions\[0\]\.paperId.*unknown id unknown-paper/)
+  await assert.rejects(
+    loadPaperlensConfig(configPath),
+    /mentions\[0\]\.paperId.*unknown id unknown-paper/
+  )
 })

@@ -60,23 +60,32 @@ test('builds match terms from explicit terms or paper metadata', () => {
     '1706.03762',
     'example.org/posts/attention'
   ])
-  assert.deepEqual(matchTermsFor(mention({ matchTerms: [' Transformer ', 'Transformer', ''] }), paper), [
-    'Transformer',
-    '1706.03762',
-    'example.org/posts/attention'
-  ])
+  assert.deepEqual(
+    matchTermsFor(mention({ matchTerms: [' Transformer ', 'Transformer', ''] }), paper),
+    ['Transformer', '1706.03762', 'example.org/posts/attention']
+  )
 })
 
 test('verifies reachable pages when any configured or fallback term matches', async () => {
-  const requests: Array<{ input: string, headers: Headers, redirect: RequestRedirect | undefined }> = []
+  const requests: Array<{
+    input: string
+    headers: Headers
+    redirect: RequestRedirect | undefined
+  }> = []
   const result = await verifyWebMention(
     mention({ title: 'Configured title', matchTerms: ['industry writeup'] }),
     paper,
     {
       now: () => new Date('2026-12-21T00:00:00.000Z'),
       fetch: async (input, init) => {
-        requests.push({ input: String(input), headers: new Headers(init?.headers), redirect: init?.redirect })
-        return htmlResponse('<title>Fetched title</title><article>This industry writeup covers the model.</article>')
+        requests.push({
+          input: String(input),
+          headers: new Headers(init?.headers),
+          redirect: init?.redirect
+        })
+        return htmlResponse(
+          '<title>Fetched title</title><article>This industry writeup covers the model.</article>'
+        )
       }
     }
   )
@@ -93,7 +102,10 @@ test('verifies reachable pages when any configured or fallback term matches', as
   assert.equal(requests[0]?.input, 'https://coverage.example/post')
   assert.equal(requests[0]?.redirect, 'follow')
   assert.equal(requests[0]?.headers.get('accept'), 'text/html')
-  assert.match(requests[0]?.headers.get('user-agent') ?? '', /Paperlens\/1\.1 .*github\.com\/lirantal\/paperlens/)
+  assert.match(
+    requests[0]?.headers.get('user-agent') ?? '',
+    /Paperlens\/1\.1 .*github\.com\/lirantal\/paperlens/
+  )
 })
 
 test('checks arXiv ID and blog URL fallback terms during verification', async () => {
@@ -158,13 +170,18 @@ test('aborts timed-out requests and returns a sanitized timeout result', async (
   let sawAbort = false
   const result = await verifyWebMention(mention(), paper, {
     timeoutMs: 1,
-    fetch: async (_input, init) => new Promise<Response>((_resolve, reject) => {
-      assert.ok(init?.signal instanceof AbortSignal)
-      init.signal.addEventListener('abort', () => {
-        sawAbort = true
-        reject(new Error('timeout secret'))
-      }, { once: true })
-    })
+    fetch: async (_input, init) =>
+      new Promise<Response>((_resolve, reject) => {
+        assert.ok(init?.signal instanceof AbortSignal)
+        init.signal.addEventListener(
+          'abort',
+          () => {
+            sawAbort = true
+            reject(new Error('timeout secret'))
+          },
+          { once: true }
+        )
+      })
   })
 
   assert.equal(sawAbort, true)
@@ -188,7 +205,9 @@ test('collects web mentions sequentially and counts verified items', async () =>
       const url = String(input)
       started.push(url)
       if (url.endsWith('/first')) {
-        await new Promise<void>(resolve => { firstRelease = resolve })
+        await new Promise<void>((resolve) => {
+          firstRelease = resolve
+        })
         return htmlResponse('<p>first match</p>')
       }
       secondStartedBeforeFirstResolved = true

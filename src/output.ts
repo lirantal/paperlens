@@ -10,7 +10,8 @@ const sanitizeCell = (cell: string): string =>
 const providerCount = (result: ProviderCitationResult): string =>
   result.ok ? String(result.citationCount) : unavailable
 
-const mentionRows = (report: CitationReport) => report.rows.filter(row => row.mentions !== undefined)
+const mentionRows = (report: CitationReport) =>
+  report.rows.filter((row) => row.mentions !== undefined)
 
 const mentionPageLabel = (item: WebMentionResult): string =>
   item.title ?? item.extractedTitle ?? item.url
@@ -49,20 +50,23 @@ export function renderCitationTable(report: CitationReport): string {
 
   if (rowsWithMentions.length === 0) return output
 
-  const summaryRows = rowsWithMentions.map(row => [
+  const summaryRows = rowsWithMentions.map((row) => [
     row.paper.title,
     String(row.mentions?.count ?? 0),
     String(row.mentions?.verifiedCount ?? 0)
   ])
-  const pageRows = rowsWithMentions.flatMap(row => row.mentions?.items.map(item => [
-    row.paper.title,
-    item.publisher,
-    item.type,
-    item.publishedDate ?? '',
-    item.status,
-    mentionPageLabel(item),
-    item.url
-  ]) ?? [])
+  const pageRows = rowsWithMentions.flatMap(
+    (row) =>
+      row.mentions?.items.map((item) => [
+        row.paper.title,
+        item.publisher,
+        item.type,
+        item.publishedDate ?? '',
+        item.status,
+        mentionPageLabel(item),
+        item.url
+      ]) ?? []
+  )
 
   return [
     output,
@@ -75,19 +79,20 @@ export function renderCitationTable(report: CitationReport): string {
   ].join('\n')
 }
 
-const markdownCell = (value: string): string => value
-  .replace(unsafeCellCharacter, ' ')
-  .replace(/&/g, '&amp;')
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;')
-  .replace(/[\\`*_[\]{}()!#|~]/g, '\\$&')
+const markdownCell = (value: string): string =>
+  value
+    .replace(unsafeCellCharacter, ' ')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/[\\`*_[\]{}()!#|~]/g, '\\$&')
 
 const markdownRow = (cells: readonly string[]): string =>
   `| ${cells.map(markdownCell).join(' | ')} |`
 
 /** Render Markdown without collecting data or performing IO. */
-export function renderCitationMarkdown (report: CitationReport): string {
-  const rows = report.rows.map(row => [
+export function renderCitationMarkdown(report: CitationReport): string {
+  const rows = report.rows.map((row) => [
     row.paper.title,
     row.paper.arxivId,
     providerCount(row.semanticScholar),
@@ -105,20 +110,23 @@ export function renderCitationMarkdown (report: CitationReport): string {
 
   if (rowsWithMentions.length === 0) return output
 
-  const summaryRows = rowsWithMentions.map(row => [
+  const summaryRows = rowsWithMentions.map((row) => [
     row.paper.title,
     String(row.mentions?.count ?? 0),
     String(row.mentions?.verifiedCount ?? 0)
   ])
-  const pageRows = rowsWithMentions.flatMap(row => row.mentions?.items.map(item => [
-    row.paper.title,
-    item.publisher,
-    item.type,
-    item.publishedDate ?? '',
-    item.status,
-    mentionPageLabel(item),
-    item.url
-  ]) ?? [])
+  const pageRows = rowsWithMentions.flatMap(
+    (row) =>
+      row.mentions?.items.map((item) => [
+        row.paper.title,
+        item.publisher,
+        item.type,
+        item.publishedDate ?? '',
+        item.status,
+        mentionPageLabel(item),
+        item.url
+      ]) ?? []
+  )
 
   return [
     output,

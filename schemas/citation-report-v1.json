@@ -3,11 +3,7 @@
   "title": "Paperlens citation report v1",
   "description": "Provider counts are overlapping estimates, not additive. Unknown future properties may be ignored.",
   "type": "object",
-  "required": [
-    "schemaVersion",
-    "generatedAt",
-    "rows"
-  ],
+  "required": ["schemaVersion", "generatedAt", "rows"],
   "properties": {
     "schemaVersion": {
       "const": 1
@@ -20,20 +16,11 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "paper",
-          "semanticScholar",
-          "openAlex",
-          "citationCountEstimate"
-        ],
+        "required": ["paper", "semanticScholar", "openAlex", "citationCountEstimate"],
         "properties": {
           "paper": {
             "type": "object",
-            "required": [
-              "id",
-              "title",
-              "arxivId"
-            ],
+            "required": ["id", "title", "arxivId"],
             "properties": {
               "id": {
                 "type": "string",
@@ -63,12 +50,7 @@
             "oneOf": [
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "citationCount"
-                ],
+                "required": ["source", "fetchedAt", "ok", "citationCount"],
                 "properties": {
                   "source": {
                     "const": "semanticScholar"
@@ -88,12 +70,7 @@
               },
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "error"
-                ],
+                "required": ["source", "fetchedAt", "ok", "error"],
                 "properties": {
                   "source": {
                     "const": "semanticScholar"
@@ -117,12 +94,7 @@
             "oneOf": [
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "citationCount"
-                ],
+                "required": ["source", "fetchedAt", "ok", "citationCount"],
                 "properties": {
                   "source": {
                     "const": "openAlex"
@@ -142,12 +114,7 @@
               },
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "error"
-                ],
+                "required": ["source", "fetchedAt", "ok", "error"],
                 "properties": {
                   "source": {
                     "const": "openAlex"
@@ -180,11 +147,7 @@
           },
           "mentions": {
             "type": "object",
-            "required": [
-              "count",
-              "verifiedCount",
-              "items"
-            ],
+            "required": ["count", "verifiedCount", "items"],
             "properties": {
               "count": {
                 "type": "integer",
@@ -219,13 +182,7 @@
                       "minLength": 1
                     },
                     "type": {
-                      "enum": [
-                        "blog",
-                        "news",
-                        "aggregator",
-                        "vendor",
-                        "other"
-                      ]
+                      "enum": ["blog", "news", "aggregator", "vendor", "other"]
                     },
                     "title": {
                       "type": "string",
@@ -243,11 +200,7 @@
                       "type": "boolean"
                     },
                     "status": {
-                      "enum": [
-                        "Verified",
-                        "Not matched",
-                        "Unreachable"
-                      ]
+                      "enum": ["Verified", "Not matched", "Unreachable"]
                     },
                     "matchedTerms": {
                       "type": "array",
