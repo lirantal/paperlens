@@ -53,3 +53,15 @@ pnpm run test
 The release workflow installs its auxiliary npm version from `.npm-version`
 using `bash .github/scripts/setup-npm.sh`; update that pin under the same
 30-day release-age policy.
+
+## Pull request labels
+
+The labeler reads changed filenames through GitHub's API and applies the
+categories in `.github/labeler.yml`. Create each label in the repository before
+using it. Keep the pinned action as the only step. Never check out or run
+contributor code in this job because it can write pull request labels.
+
+In Settings → Actions → Policies, allow `pull_request_target` only for
+`.github/workflows/labeler.yml`. Keep build and test jobs on `pull_request`.
+After merging a labeler change, verify it on a new or updated fork PR. The
+target event uses the workflow from the base branch.
