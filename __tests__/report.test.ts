@@ -48,6 +48,72 @@ test('strips extra fields and only retains recognized public diagnostics', () =>
   assert.match(json, /numeric citationCount/)
 })
 
+test('copies public mention data without leaking internal mention fields', () => {
+  const input = structuredClone(report)
+  input.rows[0]!.mentions = {
+    count: 2,
+    verifiedCount: 1,
+    items: [{
+      url: 'https://coverage.example/post',
+      publisher: 'Coverage Example',
+      type: 'news',
+      title: 'Configured title',
+      publishedDate: '2024-02-29',
+      ok: true,
+      verified: true,
+      status: 'Verified',
+      matchedTerms: ['Paper One'],
+      fetchedAt: generatedAt,
+      httpStatus: 200,
+      extractedTitle: 'Fetched title',
+      displayTitle: 'Internal display title'
+    }, {
+      url: 'https://coverage.example/blocked',
+      publisher: 'Blocked Example',
+      type: 'aggregator',
+      ok: false,
+      verified: false,
+      status: 'Unreachable',
+      matchedTerms: [],
+      fetchedAt: generatedAt,
+      error: 'Page returned HTTP 403'
+    }]
+  }
+
+  const document = createReportDocument(input)
+
+  assert.equal(document.rows[1]?.mentions, undefined)
+  assert.deepEqual(document.rows[0]?.mentions, {
+    count: 2,
+    verifiedCount: 1,
+    items: [{
+      url: 'https://coverage.example/post',
+      publisher: 'Coverage Example',
+      type: 'news',
+      title: 'Configured title',
+      publishedDate: '2024-02-29',
+      ok: true,
+      verified: true,
+      status: 'Verified',
+      matchedTerms: ['Paper One'],
+      fetchedAt: generatedAt,
+      httpStatus: 200,
+      extractedTitle: 'Fetched title'
+    }, {
+      url: 'https://coverage.example/blocked',
+      publisher: 'Blocked Example',
+      type: 'aggregator',
+      ok: false,
+      verified: false,
+      status: 'Unreachable',
+      matchedTerms: [],
+      fetchedAt: generatedAt,
+      error: 'Page returned HTTP 403'
+    }]
+  })
+  assert.doesNotMatch(serializeReportDocument(document), /Internal display title|displayTitle/)
+})
+
 test('renders portable Markdown escaping HTML, links, delimiters and line breaks', () => {
   const input = structuredClone(report)
   input.rows[0]!.paper.title = '<img src=x> & [link](javascript:alert(1)) | `*title*` \\\n\u001b\u0085\u2028'
@@ -69,6 +135,46 @@ test('ships a versioned schema requiring paper identity and per-provider outcome
   assert.equal(schema.properties.schemaVersion.const, 1)
   assert.deepEqual(schema.required, ['schemaVersion', 'generatedAt', 'rows'])
   assert.deepEqual(schema.properties.rows.items.required, ['paper', 'semanticScholar', 'openAlex', 'citationCountEstimate'])
+  const mentions = schema.properties.rows.items.properties.mentions
+  assert.equal(mentions.type, 'object')
+  assert.deepEqual(mentions.required, ['count', 'verifiedCount', 'items'])
+  assert.deepEqual(mentions.properties.items.items.required, [
+    'url', 'publisher', 'type', 'ok', 'verified', 'status', 'matchedTerms', 'fetchedAt'
+  ])
+  assert.deepEqual(mentions.properties.items.items.properties.type.enum, ['blog', 'news', 'aggregator', 'vendor', 'other'])
+  assert.deepEqual(mentions.properties.items.items.properties.status.enum, ['Verified', 'Not matched', 'Unreachable'])
+  const mentionUrlPattern = new RegExp(mentions.properties.items.items.properties.url.pattern, 'u')
+  assert.match('https://coverage.example/post', mentionUrlPattern)
+  assert.doesNotMatch('https://reader:secret@coverage.example/post', mentionUrlPattern)
+  const mentionDatePattern = new RegExp(mentions.properties.items.items.properties.publishedDate.pattern)
+  assert.match('2024-02-29', mentionDatePattern)
+  assert.doesNotMatch('2024-02-30', mentionDatePattern)
+  assert.match(generatedAt, new RegExp(mentions.properties.items.items.properties.fetchedAt.pattern))
+  assert.deepEqual(createReportDocument(report).rows.map(row => row.mentions), [undefined, undefined])
+  const documentWithMentions = createReportDocument({
+    generatedAt,
+    rows: [{
+      ...report.rows[0]!,
+      mentions: {
+        count: 1,
+        verifiedCount: 1,
+        items: [{
+          url: 'https://coverage.example/post',
+          publisher: 'Coverage Example',
+          type: 'blog',
+          ok: true,
+          verified: true,
+          status: 'Verified',
+          matchedTerms: ['Paper One'],
+          fetchedAt: generatedAt,
+          httpStatus: 200,
+          extractedTitle: 'Fetched title'
+        }]
+      }
+    }]
+  })
+  assert.equal(documentWithMentions.rows[0]?.mentions?.count, 1)
+  assert.equal(documentWithMentions.rows[0]?.mentions?.items[0]?.status, 'Verified')
   const paper = schema.properties.rows.items.properties.paper
   assert.deepEqual(paper.required, ['id', 'title', 'arxivId'])
   assert.equal(paper.properties.blogUrl.type, 'string')

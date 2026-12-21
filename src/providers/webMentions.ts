@@ -82,7 +82,7 @@ export async function verifyWebMention (
     const html = await readResponseText(response, options.maxBodyBytes ?? defaultMaxBodyBytes)
     const extractedTitle = extractTitle(html)
     const text = visibleText(html)
-    const matchedTerms = matchedTermsFor(entry, paper).filter(term => text.includes(normalizeTerm(term)))
+    const matchedTerms = matchTermsFor(entry, paper).filter(term => text.includes(normalizeTerm(term)))
     const verified = matchedTerms.length > 0
 
     return resultFor(entry, {
@@ -134,11 +134,15 @@ async function readResponseText (response: Response, maxBytes: number): Promise<
   const decoder = new TextDecoder()
   const chunks: string[] = []
   let bytesRead = 0
+  let shouldCancel = true
 
   try {
     while (bytesRead < maxBytes) {
       const { done, value } = await reader.read()
-      if (done) break
+      if (done) {
+        shouldCancel = false
+        break
+      }
 
       const remainingBytes = maxBytes - bytesRead
       const chunk = value.byteLength > remainingBytes ? value.slice(0, remainingBytes) : value
@@ -148,7 +152,7 @@ async function readResponseText (response: Response, maxBytes: number): Promise<
       if (value.byteLength > remainingBytes) break
     }
   } finally {
-    await reader.cancel().catch(() => undefined)
+    if (shouldCancel) await reader.cancel().catch(() => undefined)
   }
 
   chunks.push(decoder.decode())
