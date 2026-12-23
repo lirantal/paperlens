@@ -1,5 +1,11 @@
 # paperlens
 
+## 1.1.2
+
+### Patch Changes
+
+- [#110](https://github.com/lirantal/paperlens/pull/110) [`714ca23`](https://github.com/lirantal/paperlens/commit/714ca2381965b3a362b550b7b2e018ba90dbcf52) Thanks [@xgbtxy](https://github.com/xgbtxy)! - Add optional `blogUrl` and `publishedDate` fields to paper configuration, JSON reports and saved snapshots.
+
 ## 1.1.1
 
 ### Patch Changes
