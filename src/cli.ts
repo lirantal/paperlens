@@ -20,14 +20,20 @@ export interface CliIo {
   stderr: (text: string) => void
 }
 
-export async function runCli (
+export async function runCli(
   args: readonly string[],
   io: CliIo = { stdout: console.log, stderr: console.error }
 ): Promise<number> {
-  let values: { config?: string, help?: boolean, json?: boolean, markdown?: boolean, 'output-dir'?: string }
+  let values: {
+    config?: string
+    help?: boolean
+    json?: boolean
+    markdown?: boolean
+    'output-dir'?: string
+  }
 
   try {
-    ({ values } = parseArgs({
+    ;({ values } = parseArgs({
       args: [...args],
       options: {
         config: { type: 'string', short: 'c' },
@@ -64,13 +70,19 @@ export async function runCli (
     const report = await collectCitationReport(config.papers, {
       semanticScholarApiKey: process.env.SEMANTIC_SCHOLAR_API_KEY,
       openAlexApiKey: process.env.OPENALEX_API_KEY,
-      openAlexMailto: process.env.OPENALEX_MAILTO
+      openAlexMailto: process.env.OPENALEX_MAILTO,
+      mentions: config.mentions
     })
     const document = createReportDocument(report)
-    if (values['output-dir'] !== undefined) await persistReportDocument(document, values['output-dir'])
-    io.stdout(values.json
-      ? serializeReportDocument(document)
-      : values.markdown ? renderCitationMarkdown(document) : renderCitationTable(document))
+    if (values['output-dir'] !== undefined)
+      await persistReportDocument(document, values['output-dir'])
+    io.stdout(
+      values.json
+        ? serializeReportDocument(document)
+        : values.markdown
+          ? renderCitationMarkdown(document)
+          : renderCitationTable(document)
+    )
     for (const row of document.rows) {
       warnIfUnavailable(row.semanticScholar, io)
       warnIfUnavailable(row.openAlex, io)
@@ -82,10 +94,10 @@ export async function runCli (
   }
 }
 
-function warnIfUnavailable (result: ProviderCitationResult, io: CliIo): void {
+function warnIfUnavailable(result: ProviderCitationResult, io: CliIo): void {
   if (!result.ok) io.stderr(`paperlens: ${result.source} unavailable: ${result.error}`)
 }
 
-function errorMessage (error: unknown): string {
+function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }

@@ -3,11 +3,7 @@
   "title": "Paperlens citation report v1",
   "description": "Provider counts are overlapping estimates, not additive. Unknown future properties may be ignored.",
   "type": "object",
-  "required": [
-    "schemaVersion",
-    "generatedAt",
-    "rows"
-  ],
+  "required": ["schemaVersion", "generatedAt", "rows"],
   "properties": {
     "schemaVersion": {
       "const": 1
@@ -20,20 +16,11 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "paper",
-          "semanticScholar",
-          "openAlex",
-          "citationCountEstimate"
-        ],
+        "required": ["paper", "semanticScholar", "openAlex", "citationCountEstimate"],
         "properties": {
           "paper": {
             "type": "object",
-            "required": [
-              "id",
-              "title",
-              "arxivId"
-            ],
+            "required": ["id", "title", "arxivId"],
             "properties": {
               "id": {
                 "type": "string",
@@ -63,12 +50,7 @@
             "oneOf": [
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "citationCount"
-                ],
+                "required": ["source", "fetchedAt", "ok", "citationCount"],
                 "properties": {
                   "source": {
                     "const": "semanticScholar"
@@ -88,12 +70,7 @@
               },
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "error"
-                ],
+                "required": ["source", "fetchedAt", "ok", "error"],
                 "properties": {
                   "source": {
                     "const": "semanticScholar"
@@ -117,12 +94,7 @@
             "oneOf": [
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "citationCount"
-                ],
+                "required": ["source", "fetchedAt", "ok", "citationCount"],
                 "properties": {
                   "source": {
                     "const": "openAlex"
@@ -142,12 +114,7 @@
               },
               {
                 "type": "object",
-                "required": [
-                  "source",
-                  "fetchedAt",
-                  "ok",
-                  "error"
-                ],
+                "required": ["source", "fetchedAt", "ok", "error"],
                 "properties": {
                   "source": {
                     "const": "openAlex"
@@ -177,6 +144,92 @@
                 "type": "null"
               }
             ]
+          },
+          "mentions": {
+            "type": "object",
+            "required": ["count", "verifiedCount", "items"],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verifiedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "url",
+                    "publisher",
+                    "type",
+                    "ok",
+                    "verified",
+                    "status",
+                    "matchedTerms",
+                    "fetchedAt"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "Absolute HTTP(S) URL with a hostname and no user information.",
+                      "pattern": "^(?![Hh][Tt][Tt][Pp][Ss]?://[^/?#]*@)[Hh][Tt][Tt][Pp][Ss]?://(?!.*[\\s\\\\<>\"`{}|^\\u0000-\\u001F\\u007F-\\u009F])(?!(?:.*%(?![\\da-fA-F]{2})))(?!(?:[^/?#]*:)(?:6553[6-9]|655[4-9]\\d|65[6-9]\\d{2}|6[6-9]\\d{3}|[7-9]\\d{4}|\\d{6,})(?:[/?#]|$))(?:(?:\\[(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,7}:|(?:[0-9A-Fa-f]{1,4}:){1,6}:[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,5}(?::[0-9A-Fa-f]{1,4}){1,2}|(?:[0-9A-Fa-f]{1,4}:){1,4}(?::[0-9A-Fa-f]{1,4}){1,3}|(?:[0-9A-Fa-f]{1,4}:){1,3}(?::[0-9A-Fa-f]{1,4}){1,4}|(?:[0-9A-Fa-f]{1,4}:){1,2}(?::[0-9A-Fa-f]{1,4}){1,5}|[0-9A-Fa-f]{1,4}:(?:(?::[0-9A-Fa-f]{1,4}){1,6})|:(?:(?::[0-9A-Fa-f]{1,4}){1,7}|:)|::(?:ffff(?::0{1,4})?:)?(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)|(?:[0-9A-Fa-f]{1,4}:){1,4}:(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d))\\](?::\\d*)?)|(?:[^/?#:\\[]+(?::\\d*)?))(?:[/?#].*)?$"
+                    },
+                    "publisher": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "type": {
+                      "enum": ["blog", "news", "aggregator", "vendor", "other"]
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "publishedDate": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?!0000)(?:(?:\\d{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12]\\d|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12]\\d|30)|02-(?:0[1-9]|1\\d|2[0-8])))|(?:(?:\\d{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00)-02-29))$"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "enum": ["Verified", "Not matched", "Unreachable"]
+                    },
+                    "matchedTerms": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                    },
+                    "httpStatus": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "extractedTitle": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "error": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
