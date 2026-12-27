@@ -69,9 +69,22 @@ test('rejects unknown options', async () => {
   assert.match(stderr.join(''), /paperlens:.*unknown|option/i)
 })
 
+test('rejects blank config paths before reading a file', async () => {
+  for (const flags of [['--config='], ['-c', ' ']]) {
+    const stderr: string[] = []
+    const exitCode = await runCli(flags, {
+      stdout: () => assert.fail('unexpected output'),
+      stderr: (value) => stderr.push(value)
+    })
+
+    assert.equal(exitCode, 1)
+    assert.deepEqual(stderr, ['paperlens: --config must not be empty'])
+  }
+})
+
 test('loads an explicit config and writes the citation table', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'paperlens-cli-'))
-  const configPath = path.join(directory, 'papers.json')
+  const configPath = path.join(directory, 'my papers.json')
   await writeFile(configPath, JSON.stringify({
     papers: [{ id: 'paper-one', title: 'Paper One', arxivId: '1706.03762' }]
   }))

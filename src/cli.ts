@@ -49,6 +49,11 @@ export async function runCli (
     return 1
   }
 
+  if (values.config !== undefined && !values.config.trim()) {
+    io.stderr('paperlens: --config must not be empty')
+    return 1
+  }
+
   if (values['output-dir'] !== undefined && !values['output-dir'].trim()) {
     io.stderr('paperlens: --output-dir must not be empty')
     return 1
