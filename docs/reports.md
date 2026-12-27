@@ -8,7 +8,8 @@ paperlens --markdown --config paperlens.json
 ```
 
 The two format flags are mutually exclusive. Each command collects once. Stdout
-contains only the selected report; provider warnings go to stderr. Collection
+contains only the selected report. Provider warnings go to stderr and include
+the affected paper's arXiv ID so you can match them to report rows. Collection
 returns exit code 0 even if providers are unavailable. Invalid arguments or
 configuration return 1. Without `--output-dir`, these output options do not create report files.
 

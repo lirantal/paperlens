@@ -72,8 +72,8 @@ export async function runCli (
       ? serializeReportDocument(document)
       : values.markdown ? renderCitationMarkdown(document) : renderCitationTable(document))
     for (const row of document.rows) {
-      warnIfUnavailable(row.semanticScholar, io)
-      warnIfUnavailable(row.openAlex, io)
+      warnIfUnavailable(row.semanticScholar, row.paper.arxivId, io)
+      warnIfUnavailable(row.openAlex, row.paper.arxivId, io)
     }
     return 0
   } catch (error) {
@@ -82,8 +82,8 @@ export async function runCli (
   }
 }
 
-function warnIfUnavailable (result: ProviderCitationResult, io: CliIo): void {
-  if (!result.ok) io.stderr(`paperlens: ${result.source} unavailable: ${result.error}`)
+function warnIfUnavailable (result: ProviderCitationResult, arxivId: string, io: CliIo): void {
+  if (!result.ok) io.stderr(`paperlens: ${result.source} unavailable: ${result.error} (arXiv: ${arxivId})`)
 }
 
 function errorMessage (error: unknown): string {
