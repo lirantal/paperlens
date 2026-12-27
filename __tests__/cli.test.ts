@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, test } from 'node:test'
@@ -135,6 +135,33 @@ test('reports unavailable providers without failing the collection', async () =>
   assert.equal(exitCode, 0)
   assert.match(stdout.join(''), /7/)
   assert.match(stderr.join(''), /paperlens: openAlex unavailable: OpenAlex request failed with HTTP 503/)
+})
+
+test('identifies each paper when the same provider fails twice', async t => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'paperlens-warnings-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const configPath = path.join(directory, 'papers.json')
+  const papers = [
+    { id: 'one', title: 'Paper One', arxivId: '1706.03762' },
+    { id: 'two', title: 'Paper Two', arxivId: '1810.04805' }
+  ]
+  await writeFile(configPath, JSON.stringify({ papers }))
+  globalThis.fetch = async input => String(input).includes('openalex')
+    ? new Response('{}', { status: 503 })
+    : jsonResponse({ citationCount: 7 })
+  const stdout: string[] = []
+  const stderr: string[] = []
+  const code = await runCli(['--json', '-c', configPath], {
+    stdout: value => stdout.push(value),
+    stderr: value => stderr.push(value)
+  })
+
+  assert.equal(code, 0)
+  const { rows } = JSON.parse(stdout.join(''))
+  assert.equal(rows.length, papers.length)
+  assert.deepEqual(stderr, papers.map(paper =>
+    `paperlens: openAlex unavailable: OpenAlex request failed with HTTP 503 (arXiv: ${paper.arxivId})`
+  ))
 })
 
 test('rejects conflicting report modes before config or collection', async () => {
