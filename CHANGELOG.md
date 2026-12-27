@@ -1,5 +1,13 @@
 # paperlens
 
+## 1.1.2
+
+### Patch Changes
+
+- [#110](https://github.com/lirantal/paperlens/pull/110) [`714ca23`](https://github.com/lirantal/paperlens/commit/714ca2381965b3a362b550b7b2e018ba90dbcf52) Thanks [@xgbtxy](https://github.com/xgbtxy)! - Add optional `blogUrl` and `publishedDate` fields to paper configuration, JSON reports and saved snapshots.
+
+- [#129](https://github.com/lirantal/paperlens/pull/129) [`ee9d4d9`](https://github.com/lirantal/paperlens/commit/ee9d4d9b665b86f415a010bb5548778d0a83c275) Thanks [@loaff123](https://github.com/loaff123)! - Include the paper's arXiv ID in each CLI warning about an unavailable citation provider.
+
 ## 1.1.1
 
 ### Patch Changes
