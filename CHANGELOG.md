@@ -1,5 +1,11 @@
 # paperlens
 
+## 1.1.3
+
+### Patch Changes
+
+- [#130](https://github.com/lirantal/paperlens/pull/130) [`e8e0e7d`](https://github.com/lirantal/paperlens/commit/e8e0e7db25c068f15a5104dddf7c8b9fe9be7424) Thanks [@loaff123](https://github.com/loaff123)! - Report a clear CLI error for empty or whitespace-only `--config` paths.
+
 ## 1.1.2
 
 ### Patch Changes
