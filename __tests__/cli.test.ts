@@ -52,9 +52,13 @@ test('prints help without reading config', async () => {
     stderr: (value) => stderr.push(value)
   })
 
+  const help = stdout.join('')
   assert.equal(exitCode, 0)
-  assert.match(stdout.join(''), /paperlens.*--config/s)
   assert.equal(stderr.join(''), '')
+  assert.match(help, /paperlens.*--config/s)
+  assert.match(help, /^  Config: paperlens\.json in the current working directory$/m)
+  assert.match(help, /^  Report: table$/m)
+  assert.match(help, /^  Files are saved only with --output-dir$/m)
 })
 
 test('rejects unknown options', async () => {
