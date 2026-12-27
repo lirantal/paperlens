@@ -7,6 +7,10 @@ paperlens --json --config paperlens.json
 paperlens --markdown --config paperlens.json
 ```
 
+If you omit `--config`, paperlens reads `paperlens.json` from the current
+directory. An empty or whitespace-only `--config` or `-c` value exits with
+code 1. Quote paths that contain spaces, as in `-c "my papers.json"`.
+
 The two format flags are mutually exclusive. Each command collects once. Stdout
 contains only the selected report. Provider warnings go to stderr and include
 the affected paper's arXiv ID so you can match them to report rows. Collection
