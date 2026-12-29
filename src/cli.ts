@@ -13,7 +13,12 @@ Options:
       --output-dir <path>  Save latest.json and history snapshots
       --json               Print a versioned JSON report
       --markdown           Print a Markdown report
-  -h, --help               Show this help message`
+  -h, --help               Show this help message
+
+Defaults:
+  Config: paperlens.json in the current working directory
+  Report: table
+  Files are saved only with --output-dir`
 
 export interface CliIo {
   stdout: (text: string) => void
