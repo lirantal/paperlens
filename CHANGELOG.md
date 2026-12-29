@@ -1,5 +1,11 @@
 # paperlens
 
+## 1.1.4
+
+### Patch Changes
+
+- [#132](https://github.com/lirantal/paperlens/pull/132) [`21afa92`](https://github.com/lirantal/paperlens/commit/21afa9231c89ef5ceb15a6ad76d71f5984a11f0e) Thanks [@sogav21](https://github.com/sogav21)! - Show the default config and report format in CLI help and clarify that saving reports is opt-in.
+
 ## 1.1.3
 
 ### Patch Changes
